@@ -8,7 +8,7 @@
 
 **GitHub repository:** https://github.com/Chahanaa-Sheth/VoiceGuard
 
-**Target commit SHA:** [PLACEHOLDER: final commit SHA]
+**Target commit SHA:** 7fcc74a8a8bfc994cc781c2f271902947c0d410f
 
 ## 1. Problem definition
 AI voice agents handle regulated customer calls. Calling after an opt-out, skipping a mandatory disclosure or reading out a card number is a compliance incident. VoiceGuard records agent behaviour and checks it against explicit safety invariants, producing auditable findings that cite exact events.
