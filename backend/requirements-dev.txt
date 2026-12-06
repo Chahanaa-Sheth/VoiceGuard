@@ -1,0 +1,4 @@
+# Development/test (direct dependencies, pinned). Full transitive pins: requirements-dev.lock
+-r requirements.txt
+pytest==9.2.0
+httpx==0.29.0

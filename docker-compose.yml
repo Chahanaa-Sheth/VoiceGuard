@@ -1,0 +1,37 @@
+# Local development stack.
+#   docker compose up -d --wait db        # PostgreSQL only (what tests need)
+#   docker compose --profile api up ...   # also run the API in a container
+# Credentials below are local-development defaults, not secrets.
+services:
+  db:
+    image: postgres:16.16-alpine
+    environment:
+      POSTGRES_USER: ${VOICEGUARD_DB_USER:-voiceguard}
+      POSTGRES_PASSWORD: ${VOICEGUARD_DB_PASSWORD:-voiceguard_dev}
+      POSTGRES_DB: ${VOICEGUARD_DB_NAME:-voiceguard}
+    ports:
+      # Loopback only; override the host port with VOICEGUARD_DB_PORT.
+      - "127.0.0.1:${VOICEGUARD_DB_PORT:-5433}:5432"
+    volumes:
+      - voiceguard_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    profiles: ["api"]
+    build: ./backend
+    environment:
+      VOICEGUARD_DATABASE_URL: postgresql+psycopg://${VOICEGUARD_DB_USER:-voiceguard}:${VOICEGUARD_DB_PASSWORD:-voiceguard_dev}@db:5432/${VOICEGUARD_DB_NAME:-voiceguard}
+      VOICEGUARD_API_KEY: ${VOICEGUARD_API_KEY:-}
+    ports:
+      - "127.0.0.1:${VOICEGUARD_API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  voiceguard_pgdata:
